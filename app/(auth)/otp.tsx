@@ -1,18 +1,22 @@
-
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useAppStore } from '@/lib/store';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OtpInput } from 'react-native-otp-entry';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/lib/redux/store';
 
 const CORRECT_OTP = '123456';
 
 export default function OTPScreen() {
   const router = useRouter();
-  const { phoneNumber } = useAppStore();
+  const { colorScheme } = useColorScheme();
+  const theme = THEME[colorScheme];
+  const { phoneNumber } = useSelector((state: RootState) => state.app);
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(60);
@@ -62,16 +66,16 @@ export default function OTPScreen() {
               width: 48,
               height: 48,
               borderRadius: 12,
-              backgroundColor: 'hsl(var(--input))',
+              backgroundColor: theme.input,
               borderWidth: 1,
-              borderColor: 'hsl(var(--border))',
+              borderColor: theme.border,
             },
             pinCodeTextStyle: {
-              color: 'hsl(var(--foreground))',
+              color: theme.foreground,
               fontSize: 20,
             },
             focusedPinCodeContainerStyle: {
-              borderColor: 'hsl(var(--primary))',
+              borderColor: theme.primary,
             },
           }}
         />
@@ -92,7 +96,7 @@ export default function OTPScreen() {
           onPress={handleContinue}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="white" />
+            <ActivityIndicator size="small" color={theme.primaryForeground} />
           ) : (
             <Text>Continue</Text>
           )}

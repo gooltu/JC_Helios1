@@ -1,15 +1,20 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useAppStore } from '@/lib/store';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Input } from '@/components/ui/input';
+import { useDispatch } from 'react-redux';
+import { finishRegistration } from '@/lib/redux/appSlice';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { finishRegistration } = useAppStore();
+  const dispatch = useDispatch();
+  const { colorScheme } = useColorScheme();
+  const theme = THEME[colorScheme];
   const [fullName, setFullName] = useState('');
   const [referrerPhone, setReferrerPhone] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,7 +26,7 @@ export default function ProfileScreen() {
     }
     setLoading(true);
     setTimeout(() => {
-      finishRegistration();
+      dispatch(finishRegistration());
       console.log('Registered Profile');
       router.replace('/(tabs)');
       setLoading(false);
@@ -35,7 +40,7 @@ export default function ProfileScreen() {
     }
     setLoading(true);
     setTimeout(() => {
-      finishRegistration();
+      dispatch(finishRegistration());
       console.log('Registered Profile');
       router.replace('/(tabs)');
       setLoading(false);
@@ -77,7 +82,7 @@ export default function ProfileScreen() {
             </View>
             <View className="flex-1">
               <Button size="lg" onPress={handleContinue} disabled={loading}>
-                {loading ? <ActivityIndicator /> : <Text>Continue</Text>}
+                {loading ? <ActivityIndicator color={theme.primaryForeground} /> : <Text>Continue</Text>}
               </Button>
             </View>
           </View>

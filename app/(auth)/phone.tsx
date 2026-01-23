@@ -1,15 +1,20 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { useAppStore } from '@/lib/store';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Input } from '@/components/ui/input';
+import { useDispatch } from 'react-redux';
+import { setPhoneNumber } from '@/lib/redux/appSlice';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
 
 export default function PhoneScreen() {
   const router = useRouter();
-  const { setPhoneNumber } = useAppStore();
+  const dispatch = useDispatch();
+  const { colorScheme } = useColorScheme();
+  const theme = THEME[colorScheme];
   const [phoneNumber, setLocalPhoneNumber] = useState('+91');
   const [loading, setLoading] = useState(false);
   const [isValid, setIsValid] = useState(false);
@@ -28,7 +33,7 @@ export default function PhoneScreen() {
     if (!isValid) return;
     setLoading(true);
     setTimeout(() => {
-      setPhoneNumber(phoneNumber);
+      dispatch(setPhoneNumber(phoneNumber));
       router.push('/otp');
       setLoading(false);
     }, 1000);
@@ -62,7 +67,7 @@ export default function PhoneScreen() {
             disabled={!isValid || loading}
             onPress={handleContinue}>
             {loading ? (
-              <ActivityIndicator size="small" color="white" />
+              <ActivityIndicator size="small" color={theme.primaryForeground} />
             ) : (
               <Text>Continue</Text>
             )}

@@ -6,8 +6,10 @@ import { PortalHost } from '@rn-primitives/portal';
 import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
-import { useEffect, useState } from 'react';
-import { useAppStore } from '@/lib/store';
+import { useEffect } from 'react';
+import { Provider, useSelector } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor, RootState } from '@/lib/redux/store';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -18,26 +20,14 @@ export {
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutNav() {
-  const { isRegistered } = useAppStore();
+  const { isRegistered } = useSelector((state: RootState) => state.app);
   const segments = useSegments();
   const router = useRouter();
-  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = useAppStore.persist.onFinishHydration(() => {
-      setHydrated(true);
-    });
-    if (useAppStore.persist.hasHydrated()) {
-      setHydrated(true);
-    }
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
-    // Wait until hydration and navigation segments are ready
-    if (!hydrated || segments.length === 0) {
+    // Wait until navigation segments are ready
+    console.log('Segments', segments);
+    if (segments.length == 0) {
       return;
     }
     
@@ -50,17 +40,7 @@ function RootLayoutNav() {
       console.log('Not Registered');
       router.replace('/(auth)/getting-started');
     }
-  }, [hydrated, isRegistered, segments, router]);
-
-  useEffect(() => {
-    if (hydrated) {
-      SplashScreen.hideAsync();
-    }
-  }, [hydrated]);
-
-  if (!hydrated) {
-    return null; // Or a custom splash screen component
-  }
+  }, [isRegistered, segments, router]);
 
   return (
     <Stack>
@@ -77,13 +57,23 @@ function RootLayoutNav() {
 
 
 export default function RootLayout() {
-  const { colorScheme } = useColorScheme();
+  const { colorScheme, setColorScheme } = useColorScheme();
+
+  // This effect ensures that the color scheme is set to 'dark'.
+  // NativeWind will persist this value, so it remains dark on subsequent app launches.
+  useEffect(() => {
+    setColorScheme('dark');
+  }, [setColorScheme]);
 
   return (
-    <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
-      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <RootLayoutNav />
-      <PortalHost />
-    </ThemeProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor} onBeforeLift={() => SplashScreen.hideAsync()}>
+        <ThemeProvider value={NAV_THEME[colorScheme ?? 'dark']}>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+          <RootLayoutNav />
+          <PortalHost />
+        </ThemeProvider>
+      </PersistGate>
+    </Provider>
   );
 }
